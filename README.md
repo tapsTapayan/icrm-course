@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PSM-IA602 Course Materials Website
 
-## Getting Started
+Centralized embedded course materials for **Industrial Cybersecurity Risk Management** (PSM-IA602).
 
-First, run the development server:
+This is a viewing and organization platform — not a full LMS. Materials are web-native and opened in presentation-, document-, laboratory-, and activity-style viewers.
+
+## Quick start
 
 ```bash
+cd icrm-course
+cp .env.local.example .env.local   # set TEACHER_PASSWORD
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Student site: http://localhost:3000  
+- Teacher area: http://localhost:3000/teacher (password required)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Documentation
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Start with [`docs/PROJECT_GUIDE.md`](docs/PROJECT_GUIDE.md) and [`docs/COURSE_ARCHITECTURE.md`](docs/COURSE_ARCHITECTURE.md).
 
-## Learn More
+## Incremental development
 
-To learn more about Next.js, take a look at the following resources:
+Weekly packages are added one week at a time. See [`docs/WEEKLY_WORKFLOW.md`](docs/WEEKLY_WORKFLOW.md).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Do not rebuild the site when adding a week.** Preserve published materials.

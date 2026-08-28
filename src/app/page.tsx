@@ -1,69 +1,162 @@
-import Image from "next/image";
+import Link from "next/link";
+import {
+  courseMeta,
+  getCurrentWeek,
+  getMaterialsForWeek,
+  getStudentAnnouncements,
+  units,
+  weeks,
+} from "@/content";
+import { WeekCard } from "@/components/layout/WeekCard";
+import { MaterialCard } from "@/components/layout/MaterialCard";
+import { PageShell } from "@/components/layout/PageShell";
+import { SectionHeader } from "@/components/layout/SectionHeader";
 
-export default function Home() {
+export default function HomePage() {
+  const current = getCurrentWeek();
+  const currentMaterials = getMaterialsForWeek(current.id, { publishedOnly: true });
+  const announcements = getStudentAnnouncements();
+  const publishedCount = weeks.filter(
+    (w) => w.status === "published" || w.status === "revised",
+  ).length;
+  const publishedUnits = units.filter((u) =>
+    u.weekIds.some((id) => {
+      const w = weeks.find((x) => x.id === id);
+      return w?.status === "published" || w?.status === "revised";
+    }),
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <PageShell>
+      <section className="home-hero">
+        <div className="home-hero-copy">
+          <p className="eyebrow">
+            {courseMeta.code} · {courseMeta.term}
           </p>
+          <h1 className="page-title home-title">{courseMeta.title}</h1>
+          <p className="home-lead">
+            One place for discussion slides, learning handouts, and laboratory manuals — embedded for
+            study.
+          </p>
+          <div className="cta-row">
+            <Link href={`/weeks/${current.id}`} className="btn btn-primary">
+              Continue Week {String(current.number).padStart(2, "0")}
+            </Link>
+            <Link href="/weeks" className="btn btn-secondary">
+              Browse weeks
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <aside className="home-hero-aside" aria-label="Course snapshot">
+          <div className="snapshot-card">
+            <p className="eyebrow">At a glance</p>
+            <dl className="snapshot-grid">
+              <div>
+                <dt>Credits</dt>
+                <dd>{courseMeta.creditUnits}</dd>
+              </div>
+              <div>
+                <dt>Hours</dt>
+                <dd>{courseMeta.totalHours}</dd>
+              </div>
+              <div>
+                <dt>Weeks live</dt>
+                <dd>
+                  {publishedCount}/{weeks.length}
+                </dd>
+              </div>
+              <div>
+                <dt>Current</dt>
+                <dd>{current.id}</dd>
+              </div>
+            </dl>
+            <div className="path-rail" aria-hidden>
+              <span>Identify</span>
+              <span>Assess</span>
+              <span>Quantify</span>
+              <span>Treat</span>
+              <span>Justify</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section className="page-section">
+        <SectionHeader
+          eyebrow="Start here"
+          title={`Week ${String(current.number).padStart(2, "0")} — ${current.title}`}
+          description={current.overview}
+          action={{ href: `/weeks/${current.id}`, label: "Open week" }}
+        />
+        <div className="current-week-panel">
+          <WeekCard week={current} href={`/weeks/${current.id}`} compact />
+          <div className="material-grid">
+            {currentMaterials.map((m) => (
+              <MaterialCard key={m.meta.id} meta={m.meta} href={m.meta.route} />
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="page-section">
+        <SectionHeader
+          eyebrow="Quick access"
+          title="Find materials by type"
+          description="Jump to cross-week collections when you know what you need."
+        />
+        <div className="quick-access-grid">
+          {[
+            { href: "/weeks", title: "Weekly packages", note: "Primary study path" },
+            { href: "/laboratories", title: "Laboratories", note: "Hands-on manuals" },
+            { href: "/assessments", title: "Assessments", note: "Reviews & exam weeks" },
+            { href: "/resources", title: "Resources", note: "Glossary & guides" },
+            { href: "/course", title: "Course information", note: "CLOs, grading, policies" },
+            { href: "/search", title: "Search", note: "Week, topic, keyword" },
+          ].map((item) => (
+            <Link key={item.href} href={item.href} className="quick-tile card-interactive">
+              <h3>{item.title}</h3>
+              <p>{item.note}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {announcements.length ? (
+        <section className="page-section">
+          <SectionHeader eyebrow="Updates" title="Announcements" />
+          <div className="stack-list">
+            {announcements.map((a) => (
+              <article key={a.id} className="announce-item">
+                <time className="eyebrow" dateTime={a.date}>
+                  {a.date}
+                </time>
+                <h3>{a.title}</h3>
+                <p>{a.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="page-section">
+        <SectionHeader
+          eyebrow="Learning path"
+          title="Units with published weeks"
+          description="Units unlock as weekly packages are published."
+          action={{ href: "/weeks", label: "Full semester map" }}
+        />
+        <div className="unit-grid">
+          {publishedUnits.map((u) => (
+            <div key={u.id} className="unit-tile">
+              <p className="eyebrow">
+                {u.id} · {u.phase}
+              </p>
+              <h3>{u.title}</h3>
+              <p>{u.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </PageShell>
   );
 }
