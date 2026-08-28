@@ -6,7 +6,6 @@ import { DownloadPdfButton } from "@/components/viewers/DownloadPdfButton";
 import { PageShell } from "@/components/layout/PageShell";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { canAccessMaterial, typeLabel } from "@/lib/access";
-import { isTeacherAuthenticated } from "@/lib/session";
 
 export function generateStaticParams() {
   return getAllMaterials()
@@ -23,8 +22,8 @@ export default async function MaterialPage({
   const material = getMaterial(materialId);
   if (!material) notFound();
 
-  const isTeacher = await isTeacherAuthenticated();
-  if (!canAccessMaterial(material.meta, { isTeacher })) {
+  // Student site is statically exported; teacher-only items live under /teacher.
+  if (!canAccessMaterial(material.meta, { isTeacher: false })) {
     if (material.meta.audience === "teacher") {
       redirect(`/teacher/login?next=/teacher/materials/${materialId}`);
     }

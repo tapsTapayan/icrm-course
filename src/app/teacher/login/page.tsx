@@ -1,10 +1,15 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useState } from "react";
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import { PageShell } from "@/components/layout/PageShell";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { SectionHeader } from "@/components/layout/SectionHeader";
+import {
+  hasTeacherSessionCookie,
+  setTeacherSessionCookie,
+  verifyTeacherPasswordClient,
+} from "@/lib/teacherClientAuth";
 
 function LoginForm() {
   const router = useRouter();
@@ -14,20 +19,23 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (hasTeacherSessionCookie()) {
+      router.replace(next);
+    }
+  }, [next, router]);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
+    const ok = await verifyTeacherPasswordClient(password);
     setLoading(false);
-    if (!res.ok) {
-      setError("Invalid password. Check TEACHER_PASSWORD in .env.local.");
+    if (!ok) {
+      setError("Invalid password. Check TEACHER_PASSWORD in .env.local before building.");
       return;
     }
+    setTeacherSessionCookie();
     router.replace(next);
     router.refresh();
   }

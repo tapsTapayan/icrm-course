@@ -1,12 +1,14 @@
 "use client";
 
+import { clearTeacherSessionCookie } from "@/lib/teacherClientAuth";
+
 export function TeacherLogoutButton() {
   return (
     <button
       type="button"
       className="btn btn-secondary"
-      onClick={async () => {
-        await fetch("/api/auth/logout", { method: "POST" });
+      onClick={() => {
+        clearTeacherSessionCookie();
         window.location.href = "/teacher/login";
       }}
     >
