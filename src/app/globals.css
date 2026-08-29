@@ -1466,6 +1466,10 @@ h4 {
   max-width: 46rem;
   margin-inline: auto;
   width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
 }
 
 .doc-toc-list {
@@ -1473,19 +1477,103 @@ h4 {
   padding-left: 0;
   list-style: none;
   display: grid;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 
 .doc-toc-list a {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: start;
+  padding: 0.4rem 0.45rem;
+  margin: 0 -0.45rem;
+  border-radius: var(--radius-sm);
   color: var(--ink-soft);
   text-decoration: none;
-  border-bottom: 1px solid transparent;
-  line-height: 1.45;
+  border: none;
+  line-height: 1.4;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.doc-toc-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding-top: 0.12em;
+}
+
+.doc-toc-label {
+  font-size: 0.9rem;
 }
 
 .doc-toc-list a:hover {
   color: var(--steel);
-  border-bottom-color: var(--steel-soft);
+  background: var(--steel-soft);
+  text-decoration: none;
+}
+
+.doc-toc-list a:hover .doc-toc-num {
+  color: var(--steel);
+}
+
+.doc-toc-list a[data-active="true"] {
+  color: var(--steel);
+  background: var(--steel-soft);
+}
+
+.doc-toc-list a[data-active="true"] .doc-toc-num {
+  color: var(--steel);
+}
+
+.doc-toc-list a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Desktop: floating sticky side panel beside the reading column */
+@media (min-width: 1100px) {
+  .page-shell:has(.doc-viewer) {
+    width: min(100% - 2rem, 1180px);
+  }
+
+  .doc-viewer {
+    grid-template-columns: 15.75rem minmax(0, 46rem);
+    justify-content: center;
+    align-items: start;
+    gap: 1.75rem 2rem;
+  }
+
+  .doc-toc {
+    position: sticky;
+    top: 5.25rem;
+    z-index: 5;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    max-height: calc(100dvh - 6.25rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 1rem 0.95rem 1.05rem;
+    border: 1px solid var(--line);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.65) inset,
+      0 12px 28px rgba(12, 18, 34, 0.08);
+  }
+
+  .doc-page {
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1240px) {
+  .doc-viewer {
+    grid-template-columns: 14.25rem minmax(0, 1fr);
+    gap: 1.25rem 1.35rem;
+  }
 }
 
 .deck-print-all {
@@ -2094,159 +2182,118 @@ h4 {
     box-shadow: none;
   }
 
-  /* Full deck lives in .deck-print-all; screen stage is hidden above. */
+  /* —— Slide decks: one 16:9 presentation frame per page —— */
+  @page slide-deck {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+
+  html.print-deck,
+  html.print-deck body,
+  html:has(.deck-print-all),
+  html:has(.deck-print-all) body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: var(--surface) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  html.print-deck .page-shell,
+  html.print-deck .deck-viewer,
+  html:has(.deck-print-all) .page-shell,
+  html:has(.deck-print-all) .deck-viewer {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+  }
+
+  html.print-deck .breadcrumbs,
+  html:has(.deck-print-all) .breadcrumbs {
+    display: none !important;
+  }
+
   .deck-print-all {
+    display: none;
+  }
+
+  html.print-deck .deck-print-all,
+  html:has(.deck-print-all) .deck-print-all {
     display: block !important;
   }
 
-  .deck-print-cover {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .deck-print-cover h1 {
-    margin: 0.35rem 0 0.5rem;
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    color: var(--ink);
-  }
-
-  .deck-print-cover p {
-    margin: 0;
-    color: var(--muted);
-  }
-
-  /* Disable stage container queries so cqi/cqh do not collapse print layout. */
-  .slide-print-page.slide-stage {
+  html.print-deck .slide-print-page.slide-stage,
+  html:has(.deck-print-all) .slide-print-page.slide-stage {
+    page: slide-deck;
     position: relative;
-    container-type: normal !important;
-    container-name: none;
-    width: 100% !important;
+    box-sizing: border-box;
+    /* Keep presentation container queries so type matches the live deck. */
+    container-type: size !important;
+    container-name: slide;
+    width: 13.333in !important;
+    height: 7.5in !important;
     max-width: none !important;
     max-height: none !important;
-    height: auto !important;
-    aspect-ratio: auto !important;
-    min-height: 0 !important;
-    margin: 0 0 1.25rem;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 0;
-    box-shadow: none;
-    break-inside: avoid;
+    aspect-ratio: 16 / 9 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    background: var(--surface) !important;
+    break-after: page;
     page-break-after: always;
-    overflow: visible !important;
+    break-inside: avoid;
   }
 
-  .slide-print-page.slide-stage:last-child {
+  html.print-deck .slide-print-page.slide-stage:last-child,
+  html:has(.deck-print-all) .slide-print-page.slide-stage:last-child {
+    break-after: auto;
     page-break-after: auto;
   }
 
-  .slide-print-counter {
+  html.print-deck .slide-print-counter,
+  html:has(.deck-print-all) .slide-print-counter {
     position: absolute;
-    top: 0.65rem;
-    right: 0.85rem;
+    top: 0.85cqh;
+    right: 1.1cqi;
+    z-index: 2;
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.62em;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
 
-  .slide-print-page .slide-canvas {
-    --slide-base: 11pt;
-    --slide-lh: 1.45;
-    --slide-lh-tight: 1.2;
-    --slide-para-gap: 0.55em;
-    --slide-block-gap: 0.55em;
-    --slide-list-gap: 0.4em;
-    display: block !important;
+  /* Preserve on-screen canvas layout (do not flatten to document flow). */
+  html.print-deck .slide-print-page .slide-canvas,
+  html:has(.deck-print-all) .slide-print-page .slide-canvas {
     width: 100% !important;
-    height: auto !important;
+    height: 100% !important;
     min-height: 0 !important;
-    padding: 1.25rem 1.35rem 1.1rem !important;
-    font-size: 11pt !important;
-    overflow: visible !important;
-    gap: 0.45em;
+    overflow: hidden !important;
   }
 
-  .slide-print-page[data-layout="title"] .slide-canvas,
-  .slide-print-page[data-layout="closing"] .slide-canvas {
-    padding-block: 1.5rem !important;
-    justify-content: flex-start;
+  html.print-deck .slide-print-page[data-layout="title"] .slide-canvas,
+  html.print-deck .slide-print-page[data-layout="closing"] .slide-canvas,
+  html:has(.deck-print-all) .slide-print-page[data-layout="title"] .slide-canvas,
+  html:has(.deck-print-all) .slide-print-page[data-layout="closing"] .slide-canvas {
+    justify-content: center;
   }
 
-  .slide-print-page .slide-prose {
-    display: block !important;
-    overflow: visible !important;
-    flex: none !important;
-    min-height: 0 !important;
-    height: auto !important;
-  }
-
-  .slide-print-page .slide-prose ul,
-  .slide-print-page .slide-prose ol {
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
-    flex: none !important;
-  }
-
-  .slide-print-page .slide-prose li {
-    margin-bottom: 0.35em;
-  }
-
-  .slide-print-page .slide-figures {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    height: auto !important;
-    min-height: 0 !important;
-    flex: none !important;
-  }
-
-  .slide-print-page .slide-title {
-    max-width: none;
-    font-size: 1.35em;
-  }
-
-  .slide-print-page .slide-canvas.slide-instructor {
-    display: flex !important;
-    flex-direction: column;
-    gap: 0.75rem;
-    --slide-base: 11.5pt;
-    font-size: 11.5pt !important;
-  }
-
-  .slide-print-page .slide-instructor-head {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .slide-print-page .slide-instructor-portrait {
-    width: 1.45in;
-    max-height: 1.85in;
-    aspect-ratio: 4 / 5;
-  }
-
-  .slide-print-page .slide-instructor-identity .slide-title {
-    font-size: 1.2em;
-  }
-
-  .slide-print-page .slide-instructor .slide-figures {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-  }
-
-  .doc-page,
-  .slide-stage {
-    box-shadow: none;
-    border-color: var(--line);
-    width: 100%;
-    max-height: none;
+  html.print-deck .slide-print-page .slide-prose,
+  html:has(.deck-print-all) .slide-print-page .slide-prose {
+    overflow: hidden !important;
   }
 
   .doc-page {
+    box-shadow: none;
+    border-color: var(--line);
+    width: 100%;
     max-width: none;
+    max-height: none;
     padding: 0;
     border: none;
   }

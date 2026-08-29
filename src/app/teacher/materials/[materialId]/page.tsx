@@ -41,7 +41,10 @@ export default async function TeacherMaterialPage({
       <div className="viewer-toolbar no-print">
         <p className="viewer-id">{material.meta.id}</p>
         <div className="viewer-toolbar-actions">
-          <DownloadPdfButton fileName={material.meta.id} />
+          <DownloadPdfButton
+            fileName={material.meta.id}
+            mode={"slides" in material ? "deck" : "document"}
+          />
           <Link href={`/teacher/weeks/${material.meta.weekId}`} className="btn btn-secondary">
             Back to week desk
           </Link>

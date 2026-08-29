@@ -76,10 +76,6 @@ export const ICRM_W02_LM01: DocumentContent = {
         "Third-party (vendor / OEM) access — Remote support is valuable and also a common exposure path when left enabled with shared passwords.",
         "Physical consequences — Scrap, stoppage, unsafe states, quality escapes, and service interruption matter as much as confidentiality of data.",
       ],
-      callout: {
-        tone: "tip",
-        text: "Use a concrete process you can describe, or the shared Apex starter case.",
-      },
     },
     {
       id: "scope-layers",
@@ -504,10 +500,6 @@ export const ICRM_W02_LM01: DocumentContent = {
         "Decision note — For highest residual: Accept / Treat / Investigate with one sentence why (Notes sheet).",
         "Optional domain mapping — “Filler PLC ↔ tool controller / chiller controller; fill setpoint ↔ recipe parameter / temperature schedule; OEM remote ↔ vendor remote / facilities contractor VPN.”",
       ],
-      callout: {
-        tone: "tip",
-        text: "Bring Discussion capture rows printed or in a second window. Lab time is for criteria discipline and rationale quality, not brainstorming nouns from scratch.",
-      },
     },
     {
       id: "self-check",

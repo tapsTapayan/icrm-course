@@ -218,13 +218,6 @@ export function PresentationViewer({ content }: { content: PresentationContent }
       </div>
 
       <div className="deck-print-all" aria-hidden="true">
-        <header className="deck-print-cover">
-          <p className="eyebrow">{content.meta.id}</p>
-          <h1>{content.meta.title}</h1>
-          <p>
-            {total} slides · PSM-IA602 Industrial Cybersecurity Risk Management
-          </p>
-        </header>
         {slides.map((s, i) => (
           <section
             key={s.id}

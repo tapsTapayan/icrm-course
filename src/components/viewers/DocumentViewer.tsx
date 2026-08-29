@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { DocumentContent, DocumentSection } from "@/content/types";
 import { ContentTableView } from "./ContentTableView";
 import { CopyableBlock } from "./CopyableBlock";
@@ -46,14 +47,80 @@ function SectionView({ section, depth = 0 }: { section: DocumentSection; depth?:
 }
 
 export function DocumentViewer({ content }: { content: DocumentContent }) {
+  const [activeId, setActiveId] = useState<string>(content.sections[0]?.id ?? "");
+  const tocRef = useRef<HTMLElement | null>(null);
+  const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    const nodes = content.sections
+      .map((s) => document.getElementById(s.id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!nodes.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const top = visible[0]?.target;
+        if (top?.id) setActiveId(top.id);
+      },
+      {
+        rootMargin: "-20% 0px -65% 0px",
+        threshold: [0, 0.1, 0.25],
+      },
+    );
+
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [content.sections]);
+
+  useEffect(() => {
+    const link = activeLinkRef.current;
+    const toc = tocRef.current;
+    if (!link || !toc) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const pad = 12;
+    const linkOffset =
+      link.getBoundingClientRect().top - toc.getBoundingClientRect().top + toc.scrollTop;
+    const linkBottom = linkOffset + link.offsetHeight;
+    const visibleTop = toc.scrollTop;
+    const visibleBottom = visibleTop + toc.clientHeight;
+
+    let nextTop: number | null = null;
+    if (linkOffset < visibleTop + pad) {
+      nextTop = Math.max(0, linkOffset - pad);
+    } else if (linkBottom > visibleBottom - pad) {
+      nextTop = Math.max(0, linkBottom - toc.clientHeight + pad);
+    }
+    if (nextTop === null) return;
+
+    toc.scrollTo({
+      top: nextTop,
+      behavior: prefersReduced ? "auto" : "smooth",
+    });
+  }, [activeId]);
+
   return (
     <div className="doc-viewer">
-      <nav className="doc-toc card-surface no-print" aria-label="Table of contents">
+      <nav ref={tocRef} className="doc-toc no-print" aria-label="Table of contents">
         <p className="eyebrow">Contents</p>
         <ol className="doc-toc-list">
-          {content.sections.map((s) => (
+          {content.sections.map((s, i) => (
             <li key={s.id}>
-              <a href={`#${s.id}`}>{s.title}</a>
+              <a
+                ref={activeId === s.id ? activeLinkRef : undefined}
+                href={`#${s.id}`}
+                data-active={activeId === s.id}
+                onClick={() => setActiveId(s.id)}
+              >
+                <span className="doc-toc-num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="doc-toc-label">{s.title}</span>
+              </a>
             </li>
           ))}
         </ol>
